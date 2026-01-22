@@ -1,175 +1,446 @@
-# Overview of the Basic AI Chatbot template
+# MyAgent - Microsoft Teams AI Agent
 
-This app template is built on top of [Microsoft Teams SDK](https://aka.ms/teams-ai-library-v2).
-This template showcases an agent app that responds to user questions like an AI assistant. This enables your users to talk with the AI assistant in Teams to find information.
+A production-ready Microsoft Teams AI chatbot that supports multiple LLM providers including [OllaBridge](https://github.com/ruslanmv/ollabridge), [MatrixLLM](https://github.com/agent-matrix/matrix-llm) (with watsonx.ai support), OpenAI, and any OpenAI-compatible API.
 
-## Get started with the template
+Built with the [Microsoft Teams SDK](https://aka.ms/teams-ai-library-v2) and [Microsoft 365 Agents Toolkit](https://aka.ms/teams-toolkit).
 
-> **Prerequisites**
->
-> To run the template in your local dev machine, you will need:
->
-> - [Python](https://www.python.org/) >=3.12,<3.14.
-> - [Python extension](https://code.visualstudio.com/docs/languages/python), version v2024.0.1 or higher.
-> - [Microsoft 365 Agents Toolkit Visual Studio Code Extension](https://aka.ms/teams-toolkit) latest version or [Microsoft 365 Agents Toolkit CLI](https://aka.ms/teams-toolkit-cli).
-> - An account with [OpenAI](https://platform.openai.com/).
-> - A [Microsoft 365 account for development](https://docs.microsoft.com/microsoftteams/platform/toolkit/accounts).
+## Features
 
-### Configurations
-1. Open the command box and enter `Python: Create Environment` to create and activate your desired virtual environment. Remember to select `src/requirements.txt` as dependencies to install when creating the virtual environment.
-1. In file *env/.env.local.user*, fill in your OpenAI key `SECRET_OPENAI_API_KEY`. 
-1. In this template, default model name is `gpt-3.5-turbo`. If you want to use a different model from OpenAI, fill in your model name in [src/config.py](./src/config.py).
+- **Multiple LLM Providers**: Switch between OpenAI, OllaBridge, MatrixLLM, or any OpenAI-compatible endpoint
+- **IBM watsonx.ai Support**: Enterprise AI via MatrixLLM with IBM Granite models
+- **Serverless Ready**: Deploy as a serverless agent with MatrixLLM
+- **Conversation Memory**: Stateful conversations with context retention
+- **Streaming Responses**: Real-time streaming to Teams (simulated for non-streaming providers)
+- **Production Ready**: Azure deployment templates, managed identity support, retry logic with exponential backoff
+- **Easy Setup**: Simple `make install` workflow
 
-### Conversation with agent
-1. Select the Microsoft 365 Agents Toolkit icon on the left in the VS Code toolbar.
-1. In the Account section, sign in with your [Microsoft 365 account](https://docs.microsoft.com/microsoftteams/platform/toolkit/accounts) if you haven't already.
-1. Press F5 to start debugging which launches your app in Teams using a web browser. Select `Debug in Teams (Edge)` or `Debug in Teams (Chrome)`.
-1. When Teams launches in the browser, select the Add button in the dialog to install your app to Teams.
-1. You will receive a welcome message from the agent, or send any message to get a response.
+## Quick Start
 
-**Congratulations**! You are running an application that can now interact with users in Teams:
+### Prerequisites
 
-> For local debugging using Microsoft 365 Agents Toolkit CLI, you need to do some extra steps described in [Set up your Microsoft 365 Agents Toolkit CLI for local debugging](https://aka.ms/teamsfx-cli-debugging).
+- **Python** >= 3.12, < 3.14
+- **Microsoft 365 Account** for Teams development ([setup guide](https://docs.microsoft.com/microsoftteams/platform/toolkit/accounts))
+- **VS Code** with [Microsoft 365 Agents Toolkit](https://aka.ms/teams-toolkit) extension (recommended)
+- **LLM Provider** (choose one):
+  - [OllaBridge](https://github.com/ruslanmv/ollabridge) for local Ollama models
+  - [MatrixLLM](https://github.com/agent-matrix/matrix-llm) for multi-provider routing (OpenAI, Anthropic, watsonx.ai, etc.)
+  - [OpenAI API key](https://platform.openai.com/) for direct OpenAI access
+  - Any OpenAI-compatible API endpoint
 
-![ai chat agent](https://user-images.githubusercontent.com/7642967/258726187-8306610b-579e-4301-872b-1b5e85141eff.png)
-
-## What's included in the template
-
-| Folder       | Contents                                            |
-| - | - |
-| `.vscode`    | VSCode files for debugging                          |
-| `appPackage` | Templates for the application manifest        |
-| `env`        | Environment files                                   |
-| `infra`      | Templates for provisioning Azure resources          |
-| `src`        | The source code for the application                 |
-
-The following files can be customized and demonstrate an example implementation to get you started.
-
-| File                                 | Contents                                           |
-| - | - |
-|`src/app.py`| Handles business logics for the Basic AI Chatbot.|
-|`src/config.py`| Defines the environment variables.|
-|`src/instructions.txt`| Defines the prompt.|
-
-The following are Microsoft 365 Agents Toolkit specific project files. You can [visit a complete guide on Github](https://github.com/OfficeDev/TeamsFx/wiki/Teams-Toolkit-Visual-Studio-Code-v5-Guide#overview) to understand how Microsoft 365 Agents Toolkit works.
-
-| File                                 | Contents                                           |
-| - | - |
-|`m365agents.yml`|This is the main Microsoft 365 Agents Toolkit project file. The project file defines two primary things:  Properties and configuration Stage definitions. |
-|`m365agents.local.yml`|This overrides `m365agents.yml` with actions that enable local execution and debugging.|
-|`m365agents.playground.yml`|This overrides `m365agents.yml` with actions that enable local execution and debugging in Microsoft 365 Agents Playground.|
-
-## Extend the template
-
-To extend the Basic AI Chatbot template with more AI capabilities, explore [Microsoft Teams SDK documentation](https://aka.ms/m365-agents-toolkit/teams-agent-extend-ai-python).
-
-## Additional information and references
-
-- [Microsoft 365 Agents Toolkit Documentations](https://docs.microsoft.com/microsoftteams/platform/toolkit/teams-toolkit-fundamentals)
-- [Microsoft 365 Agents Toolkit CLI](https://aka.ms/teamsfx-toolkit-cli)
-- [Microsoft 365 Agents Toolkit Samples](https://github.com/OfficeDev/TeamsFx-Samples)
-
-## Known issue
-- If you use `Debug in Microsoft 365 Agents Playground` to local debug, you might get an error `InternalServiceError: connect ECONNREFUSED 127.0.0.1:3978` in Microsoft 365 Agents Playground console log or error message `Error: Cannot connect to your app,
-please make sure your app is running or restart your app` in log panel of Microsoft 365 Agents Playground web page. You can wait for Python launch console ready and then refresh the front end web page.
-- When you use `Launch Remote in Teams` to remote debug after deployment, you might loose interaction with your agent. This is because the remote service needs to restart. Please wait for several minutes to retry it.
-
-## New: Run with OllaBridge (Ollama) instead of OpenAI
-
-This template now supports running the Teams agent against **OllaBridge**, an **OpenAI-compatible gateway** for local/private Ollama models.
-
-### What you need
-
-- Your Teams bot (MyAgent) runs as usual (local debug or deployed).
-- **OllaBridge must already be running and reachable** from MyAgent.
-- OllaBridge must expose an OpenAI-compatible route:
-  - `POST /v1/chat/completions`
-
-### 1) Install dependencies
+### Step 1: Install Dependencies
 
 ```bash
+# Clone the repository
+git clone https://github.com/ruslanmv/MyAgent.git
+cd MyAgent
+
+# Install all dependencies
 make install
 ```
 
-### 2) Configure environment variables
+This creates a Python virtual environment and installs all required packages.
 
-Set these env vars (local dev: `env/.env.dev`, or your shell, or your CI/App Service settings):
+### Step 2: Configure Environment
 
 ```bash
-# Select provider: openai | ollabridge
-export LLM_PROVIDER=ollabridge
-
-# OllaBridge (assumes it's running)
-export OLLBRIDGE_BASE_URL=http://localhost:11435/v1
-export OLLBRIDGE_MODEL=llama3.1
-export OLLBRIDGE_API_KEY=YOUR_OLLBRIDGE_KEY
+# Create local environment file from template
+make setup-env
 ```
 
-> If you want to use OpenAI instead:
-> 
-> ```bash
-> export LLM_PROVIDER=openai
-> export OPENAI_MODEL_NAME=gpt-3.5-turbo
-> export OPENAI_API_KEY=YOUR_OPENAI_KEY
-> ```
+This creates `env/.env.local` from the template. Edit it with your settings:
 
-### 3) Start the bot locally
+```bash
+# Edit env/.env.local with your preferred editor
+nano env/.env.local
+```
 
-If you're using **Teams Toolkit**, use its **Debug** flow (recommended).  
-Or run directly:
+### Step 3: Choose Your LLM Provider
+
+#### Option A: OllaBridge (Local Ollama)
+
+[OllaBridge](https://github.com/ruslanmv/ollabridge) provides an OpenAI-compatible gateway to local Ollama models.
+
+```bash
+# Install and start OllaBridge
+pip install ollabridge
+ollabridge start
+```
+
+Configure `env/.env.local`:
+
+```bash
+LLM_PROVIDER=ollabridge
+OLLBRIDGE_BASE_URL=http://localhost:11435/v1
+OLLBRIDGE_API_KEY=your_ollabridge_api_key
+OLLBRIDGE_MODEL=llama3.1
+```
+
+#### Option B: MatrixLLM (Multi-Provider / Serverless)
+
+[MatrixLLM](https://github.com/agent-matrix/matrix-llm) is a multi-provider LLM router supporting local Ollama, OpenAI, Anthropic, Google, and **IBM watsonx.ai**.
+
+```bash
+# Install and start MatrixLLM
+pip install matrixllm
+matrixllm start
+```
+
+Configure `env/.env.local`:
+
+```bash
+LLM_PROVIDER=matrixllm
+MATRIXLLM_BASE_URL=http://localhost:11435/v1
+MATRIXLLM_API_KEY=your_matrixllm_api_key
+MATRIXLLM_MODEL=llama3.1
+```
+
+**Using watsonx.ai with MatrixLLM:**
+
+```bash
+LLM_PROVIDER=matrixllm
+MATRIXLLM_BASE_URL=http://localhost:11435/v1
+MATRIXLLM_API_KEY=your_matrixllm_api_key
+MATRIXLLM_MODEL=ibm/granite-3-8b-instruct
+
+# watsonx.ai credentials (configure in MatrixLLM)
+WATSONX_API_KEY=your_watsonx_api_key
+WATSONX_PROJECT_ID=your_project_id
+WATSONX_URL=https://us-south.ml.cloud.ibm.com
+```
+
+#### Option C: OpenAI (Direct)
+
+```bash
+LLM_PROVIDER=openai
+OPENAI_API_KEY=sk-your-openai-api-key
+OPENAI_MODEL_NAME=gpt-4o
+```
+
+#### Option D: Other OpenAI-Compatible Providers
+
+For vLLM, OpenRouter, LiteLLM, LocalAI, etc.:
+
+```bash
+LLM_PROVIDER=openai_compat
+OPENAI_COMPAT_BASE_URL=https://your-provider.com/v1
+OPENAI_COMPAT_API_KEY=your_api_key
+OPENAI_COMPAT_MODEL=model-name
+```
+
+### Step 4: Run the Bot
+
+#### Method 1: VS Code with Teams Toolkit (Recommended)
+
+1. Open the project in VS Code
+2. Sign in with your Microsoft 365 account in the Teams Toolkit sidebar
+3. Press **F5** or select **Debug in Teams (Edge)** / **Debug in Teams (Chrome)**
+4. Teams will open in your browser with the bot installed
+
+#### Method 2: Command Line
 
 ```bash
 make run
 ```
 
-### 4) How it works
+### Step 5: Chat with Your Agent
 
-- When `LLM_PROVIDER=openai`, MyAgent uses the Teams SDK `OpenAICompletionsAIModel` + `ChatPrompt`.
-- When `LLM_PROVIDER=ollabridge`, MyAgent calls OllaBridge directly over HTTP using the OpenAI-compatible request/response schema, and preserves conversation state in memory.
+Once installed in Teams:
 
-Streaming note:
-- If OllaBridge doesn't support true OpenAI streaming, MyAgent **simulates streaming** by chunking the final response and emitting chunks to Teams.
+1. Open a chat with **MyAgent**
+2. Send a message like "Hello, how can you help me?"
+3. The agent will respond using your configured LLM provider
 
-### 5) Production deployment notes
+## Project Structure
 
-- In Azure, **do not use** `http://localhost:...` for OllaBridge unless it is deployed as a sidecar in the same environment.
-- Prefer deploying OllaBridge as a separate service (Container Apps/AKS/VM) and set:
-  - `OLLBRIDGE_BASE_URL=https://<your-ollabridge-host>/v1`
-- If you scale MyAgent to multiple instances, move conversation state from in-memory to a shared store (Redis/Cosmos/SQL).
-
-## Use other OpenAI-compatible gateways (MatrixLLM, OpenRouter, vLLM, etc.)
-
-This project can talk to **any OpenAI-compatible** `/v1/chat/completions` endpoint via `LLM_PROVIDER=openai_compat`.
-
-### A) MatrixLLM gateway
-
-Assuming MatrixLLM is running and reachable (it exposes `/v1/chat/completions`):
-
-1) Set environment variables:
-
-```bash
-export LLM_PROVIDER=matrixllm
-export MATRIXLLM_BASE_URL=http://localhost:11436/v1
-export MATRIXLLM_API_KEY=YOUR_MATRIXLLM_KEY
-export MATRIXLLM_MODEL=openai/gpt-4o-mini
+```
+MyAgent/
+├── src/
+│   ├── app.py                 # Main bot application
+│   ├── config.py              # Configuration management
+│   ├── openai_compat_client.py # HTTP client for OpenAI-compatible APIs
+│   ├── instructions.txt       # System prompt for the AI
+│   └── requirements.txt       # Python dependencies
+├── appPackage/
+│   ├── manifest.json          # Teams app manifest
+│   └── *.png                  # App icons
+├── env/
+│   ├── .env.dev               # Development environment template
+│   └── .env.production        # Production environment template
+├── infra/
+│   └── azure.bicep            # Azure infrastructure templates
+├── .vscode/                   # VS Code debug configurations
+├── Makefile                   # Build automation
+└── m365agents.yml             # Teams Toolkit configuration
 ```
 
-2) Start the bot (Teams Toolkit debug or `make run`).
+## Make Commands
 
-### B) Generic OpenAI-compatible endpoint
+| Command | Description |
+|---------|-------------|
+| `make install` | Install all dependencies |
+| `make setup-env` | Create local environment file |
+| `make run` | Run the bot locally |
+| `make check-env` | Validate environment configuration |
+| `make test-connection` | Test LLM provider connection |
+| `make info` | Show project information |
+| `make clean` | Remove virtual environment |
+| `make help` | Show all available commands |
 
-1) Set environment variables:
+## MatrixLLM Integration
+
+[MatrixLLM](https://github.com/agent-matrix/matrix-llm) is an OpenAI-compatible multi-provider LLM router that enables:
+
+- **Unified API**: Single endpoint for multiple LLM providers
+- **Provider Routing**: Route requests via model prefixes
+- **Serverless Deployment**: Scale-to-zero capable
+- **Enterprise AI**: IBM watsonx.ai integration
+
+### Installing MatrixLLM
 
 ```bash
-export LLM_PROVIDER=openai_compat
-export OPENAI_COMPAT_BASE_URL=https://your-gateway.example.com/v1
-export OPENAI_COMPAT_API_KEY=YOUR_KEY
-export OPENAI_COMPAT_MODEL=your-model-id
+# Install from PyPI
+pip install matrixllm
+
+# Start the gateway
+matrixllm start
+
+# The API will be available at http://localhost:11435/v1
 ```
 
-2) Start the bot.
+### Supported Providers via MatrixLLM
 
-Notes:
-- If your gateway does not support true streaming, the bot will **simulate streaming** in Teams by chunking the final response.
-- For production scale-out, move conversation memory from in-process maps to a shared store (Redis/Cosmos/SQL).
+| Provider | Prefix | Example Model |
+|----------|--------|---------------|
+| Local Ollama | (none) | `llama3.1` |
+| OpenAI | `openai/` | `openai/gpt-4o` |
+| Anthropic | `anthropic/` | `anthropic/claude-3-5-sonnet` |
+| Google Gemini | `google/` | `google/gemini-1.5-pro` |
+| IBM watsonx.ai | `ibm/` | `ibm/granite-3-8b-instruct` |
 
+### Architecture with MatrixLLM
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   Teams     │────▶│   MyAgent   │────▶│  MatrixLLM  │
+│   Client    │     │   (Bot)     │     │   Router    │
+└─────────────┘     └─────────────┘     └─────────────┘
+                                               │
+                    ┌──────────────────────────┼──────────────────────────┐
+                    │                          │                          │
+                    ▼                          ▼                          ▼
+             ┌─────────────┐           ┌─────────────┐           ┌─────────────┐
+             │   Ollama    │           │   OpenAI    │           │ watsonx.ai  │
+             │  (Local)    │           │   (Cloud)   │           │   (IBM)     │
+             └─────────────┘           └─────────────┘           └─────────────┘
+```
+
+## IBM watsonx.ai Integration
+
+Use IBM watsonx.ai for enterprise-grade AI with IBM Granite models.
+
+### Setup watsonx.ai
+
+1. **Create IBM Cloud Account**: [IBM Cloud](https://cloud.ibm.com/)
+
+2. **Create watsonx.ai Project**: Navigate to watsonx.ai and create a new project
+
+3. **Generate API Key**: Go to [IBM Cloud IAM](https://cloud.ibm.com/iam/apikeys) and create an API key
+
+4. **Get Project ID**: Copy your project ID from the watsonx.ai console
+
+5. **Configure MatrixLLM** with watsonx credentials:
+
+```bash
+# In your MatrixLLM .env file
+WATSONX_API_KEY=your_api_key
+WATSONX_PROJECT_ID=your_project_id
+WATSONX_URL=https://us-south.ml.cloud.ibm.com
+```
+
+6. **Configure MyAgent**:
+
+```bash
+LLM_PROVIDER=matrixllm
+MATRIXLLM_BASE_URL=http://localhost:11435/v1
+MATRIXLLM_API_KEY=your_matrixllm_key
+MATRIXLLM_MODEL=ibm/granite-3-8b-instruct
+```
+
+### Available IBM Granite Models
+
+| Model | Description | Use Case |
+|-------|-------------|----------|
+| `ibm/granite-3-8b-instruct` | 8B parameter, fast | General purpose |
+| `ibm/granite-3-2b-instruct` | 2B parameter, lightweight | Edge/mobile |
+| `ibm/granite-13b-chat-v2` | 13B parameter, balanced | Complex tasks |
+| `ibm/granite-20b-multilingual` | 20B, multilingual | International |
+
+### watsonx.ai Regions
+
+| Region | URL |
+|--------|-----|
+| Dallas (US) | `https://us-south.ml.cloud.ibm.com` |
+| Frankfurt (EU) | `https://eu-de.ml.cloud.ibm.com` |
+| London (UK) | `https://eu-gb.ml.cloud.ibm.com` |
+| Tokyo (JP) | `https://jp-tok.ml.cloud.ibm.com` |
+
+## OllaBridge Integration
+
+[OllaBridge](https://github.com/ruslanmv/ollabridge) provides a simpler gateway for local Ollama models.
+
+### Installing OllaBridge
+
+```bash
+pip install ollabridge
+ollabridge start
+```
+
+### Supported Models
+
+| Model | Description | Size |
+|-------|-------------|------|
+| `llama3.1` | Meta's Llama 3.1 | 8B |
+| `llama3.1:70b` | Llama 3.1 70B | 70B |
+| `mistral` | Mistral 7B | 7B |
+| `codellama` | Code-specialized Llama | 7B |
+| `phi3` | Microsoft Phi-3 | 3.8B |
+
+## Production Deployment
+
+### Azure Deployment
+
+1. **Configure production environment:**
+
+   ```bash
+   cp env/.env.production env/.env.local
+   # Edit with your production values
+   ```
+
+2. **Using Teams Toolkit:**
+
+   - Open VS Code
+   - Teams Toolkit sidebar → Provision → Deploy
+
+3. **Using CLI:**
+
+   ```bash
+   az login
+   teamsfx provision
+   teamsfx deploy
+   ```
+
+### Serverless Agent with MatrixLLM
+
+For a true serverless Teams agent:
+
+1. **Deploy MatrixLLM to Azure Container Apps:**
+
+   ```bash
+   # Create Container App with scale-to-zero
+   az containerapp create \
+     --name matrixllm \
+     --resource-group rg-myagent \
+     --image ghcr.io/agent-matrix/matrixllm:latest \
+     --min-replicas 0 \
+     --max-replicas 10 \
+     --target-port 11435
+   ```
+
+2. **Configure MyAgent:**
+
+   ```bash
+   MATRIXLLM_BASE_URL=https://matrixllm.azurecontainerapps.io/v1
+   ```
+
+3. **Deploy MyAgent to Azure App Service**
+
+### Production Considerations
+
+#### Scaling Conversation State
+
+For multi-instance deployments, move conversation state from in-memory to shared storage:
+
+- Azure Redis Cache
+- Azure Cosmos DB
+- Azure SQL Database
+
+#### Secrets Management
+
+Store API keys in:
+- Azure Key Vault (recommended)
+- App Service Configuration secrets
+
+## Troubleshooting
+
+### Common Issues
+
+#### "MATRIXLLM_API_KEY is required"
+
+Ensure you've set the API key in `env/.env.local`:
+
+```bash
+MATRIXLLM_API_KEY=your_key_here
+```
+
+#### Connection refused to MatrixLLM
+
+1. Verify MatrixLLM is running: `curl http://localhost:11435/health`
+2. Check the URL: `curl http://localhost:11435/v1/models`
+3. Verify firewall isn't blocking port 11435
+
+#### watsonx.ai authentication errors
+
+1. Verify WATSONX_API_KEY is correct
+2. Check WATSONX_PROJECT_ID matches your project
+3. Ensure the region URL matches your watsonx.ai instance
+
+#### Bot not responding in Teams
+
+1. Check the terminal for error messages
+2. Verify environment variables are loaded: `make info`
+3. Test LLM connection: `make test-connection`
+
+### Debug Mode
+
+Run with full debug output:
+
+```bash
+make run-debug
+```
+
+## Customization
+
+### Modify the System Prompt
+
+Edit `src/instructions.txt`:
+
+```
+You are a helpful assistant specialized in [your domain].
+Always respond in a friendly and professional manner.
+```
+
+### Add Custom Commands
+
+Edit `appPackage/manifest.json` to add bot commands:
+
+```json
+"commands": [
+  {
+    "title": "Your Command",
+    "description": "What this command does"
+  }
+]
+```
+
+## Additional Resources
+
+- [Microsoft 365 Agents Toolkit Documentation](https://docs.microsoft.com/microsoftteams/platform/toolkit/teams-toolkit-fundamentals)
+- [Teams AI Library Documentation](https://aka.ms/teams-ai-library-v2)
+- [MatrixLLM GitHub](https://github.com/agent-matrix/matrix-llm)
+- [OllaBridge GitHub](https://github.com/ruslanmv/ollabridge)
+- [IBM watsonx.ai Documentation](https://cloud.ibm.com/docs/watsonx-ai)
+- [Ollama Model Library](https://ollama.ai/library)
+
+## License
+
+This project is licensed under the MIT License.

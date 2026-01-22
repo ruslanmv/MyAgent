@@ -156,8 +156,16 @@ async def handle_stateful_conversation_ollabridge(ctx: ActivityContext[MessageAc
 
 @app.on_message
 async def handle_message(ctx: ActivityContext[MessageActivity]):
-    """Handle messages."""
-    if config.LLM_PROVIDER == "ollabridge":
+    """Handle messages.
+
+    Routes to appropriate handler based on LLM_PROVIDER:
+    - openai: Uses Teams SDK OpenAICompletionsAIModel
+    - ollabridge, matrixllm, openai_compat: Uses HTTP-based OpenAI-compatible client
+    """
+    # HTTP-based providers that use OpenAI-compatible API
+    http_providers = ("ollabridge", "matrixllm", "openai_compat")
+
+    if config.LLM_PROVIDER in http_providers:
         await handle_stateful_conversation_ollabridge(ctx)
     else:
         await handle_stateful_conversation_openai(model, ctx)
