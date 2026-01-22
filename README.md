@@ -73,3 +73,103 @@ To extend the Basic AI Chatbot template with more AI capabilities, explore [Micr
 - If you use `Debug in Microsoft 365 Agents Playground` to local debug, you might get an error `InternalServiceError: connect ECONNREFUSED 127.0.0.1:3978` in Microsoft 365 Agents Playground console log or error message `Error: Cannot connect to your app,
 please make sure your app is running or restart your app` in log panel of Microsoft 365 Agents Playground web page. You can wait for Python launch console ready and then refresh the front end web page.
 - When you use `Launch Remote in Teams` to remote debug after deployment, you might loose interaction with your agent. This is because the remote service needs to restart. Please wait for several minutes to retry it.
+
+## New: Run with OllaBridge (Ollama) instead of OpenAI
+
+This template now supports running the Teams agent against **OllaBridge**, an **OpenAI-compatible gateway** for local/private Ollama models.
+
+### What you need
+
+- Your Teams bot (MyAgent) runs as usual (local debug or deployed).
+- **OllaBridge must already be running and reachable** from MyAgent.
+- OllaBridge must expose an OpenAI-compatible route:
+  - `POST /v1/chat/completions`
+
+### 1) Install dependencies
+
+```bash
+make install
+```
+
+### 2) Configure environment variables
+
+Set these env vars (local dev: `env/.env.dev`, or your shell, or your CI/App Service settings):
+
+```bash
+# Select provider: openai | ollabridge
+export LLM_PROVIDER=ollabridge
+
+# OllaBridge (assumes it's running)
+export OLLBRIDGE_BASE_URL=http://localhost:11435/v1
+export OLLBRIDGE_MODEL=llama3.1
+export OLLBRIDGE_API_KEY=YOUR_OLLBRIDGE_KEY
+```
+
+> If you want to use OpenAI instead:
+> 
+> ```bash
+> export LLM_PROVIDER=openai
+> export OPENAI_MODEL_NAME=gpt-3.5-turbo
+> export OPENAI_API_KEY=YOUR_OPENAI_KEY
+> ```
+
+### 3) Start the bot locally
+
+If you're using **Teams Toolkit**, use its **Debug** flow (recommended).  
+Or run directly:
+
+```bash
+make run
+```
+
+### 4) How it works
+
+- When `LLM_PROVIDER=openai`, MyAgent uses the Teams SDK `OpenAICompletionsAIModel` + `ChatPrompt`.
+- When `LLM_PROVIDER=ollabridge`, MyAgent calls OllaBridge directly over HTTP using the OpenAI-compatible request/response schema, and preserves conversation state in memory.
+
+Streaming note:
+- If OllaBridge doesn't support true OpenAI streaming, MyAgent **simulates streaming** by chunking the final response and emitting chunks to Teams.
+
+### 5) Production deployment notes
+
+- In Azure, **do not use** `http://localhost:...` for OllaBridge unless it is deployed as a sidecar in the same environment.
+- Prefer deploying OllaBridge as a separate service (Container Apps/AKS/VM) and set:
+  - `OLLBRIDGE_BASE_URL=https://<your-ollabridge-host>/v1`
+- If you scale MyAgent to multiple instances, move conversation state from in-memory to a shared store (Redis/Cosmos/SQL).
+
+## Use other OpenAI-compatible gateways (MatrixLLM, OpenRouter, vLLM, etc.)
+
+This project can talk to **any OpenAI-compatible** `/v1/chat/completions` endpoint via `LLM_PROVIDER=openai_compat`.
+
+### A) MatrixLLM gateway
+
+Assuming MatrixLLM is running and reachable (it exposes `/v1/chat/completions`):
+
+1) Set environment variables:
+
+```bash
+export LLM_PROVIDER=matrixllm
+export MATRIXLLM_BASE_URL=http://localhost:11436/v1
+export MATRIXLLM_API_KEY=YOUR_MATRIXLLM_KEY
+export MATRIXLLM_MODEL=openai/gpt-4o-mini
+```
+
+2) Start the bot (Teams Toolkit debug or `make run`).
+
+### B) Generic OpenAI-compatible endpoint
+
+1) Set environment variables:
+
+```bash
+export LLM_PROVIDER=openai_compat
+export OPENAI_COMPAT_BASE_URL=https://your-gateway.example.com/v1
+export OPENAI_COMPAT_API_KEY=YOUR_KEY
+export OPENAI_COMPAT_MODEL=your-model-id
+```
+
+2) Start the bot.
+
+Notes:
+- If your gateway does not support true streaming, the bot will **simulate streaming** in Teams by chunking the final response.
+- For production scale-out, move conversation memory from in-process maps to a shared store (Redis/Cosmos/SQL).
+

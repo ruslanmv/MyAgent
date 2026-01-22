@@ -78,4 +78,25 @@ deploy:
         CLIENT_ID: ${{BOT_ID}}
         CLIENT_SECRET: ${{SECRET_BOT_PASSWORD}}
         TENANT_ID: ${{TEAMS_APP_TENANT_ID}}
+
+        # LLM selection: openai | ollabridge | matrixllm | openai_compat
+        LLM_PROVIDER: ${{LLM_PROVIDER}}
+
+        # OpenAI (only needed when LLM_PROVIDER=openai)
         OPENAI_API_KEY: ${{SECRET_OPENAI_API_KEY}}
+        OPENAI_MODEL_NAME: ${{OPENAI_MODEL_NAME}}
+
+        # OllaBridge (only needed when LLM_PROVIDER=ollabridge)
+        OLLBRIDGE_BASE_URL: ${{OLLBRIDGE_BASE_URL}}
+        OLLBRIDGE_API_KEY: ${{SECRET_OLLBRIDGE_API_KEY}}
+        OLLBRIDGE_MODEL: ${{OLLBRIDGE_MODEL}}
+
+        # MatrixLLM gateway (only needed when LLM_PROVIDER=matrixllm)
+        MATRIXLLM_BASE_URL: ${{MATRIXLLM_BASE_URL}}
+        MATRIXLLM_API_KEY: ${{SECRET_MATRIXLLM_API_KEY}}
+        MATRIXLLM_MODEL: ${{MATRIXLLM_MODEL}}
+
+        # Generic OpenAI-compatible endpoint (only needed when LLM_PROVIDER=openai_compat)
+        OPENAI_COMPAT_BASE_URL: ${{OPENAI_COMPAT_BASE_URL}}
+        OPENAI_COMPAT_API_KEY: ${{SECRET_OPENAI_COMPAT_API_KEY}}
+        OPENAI_COMPAT_MODEL: ${{OPENAI_COMPAT_MODEL}}

@@ -16,6 +16,36 @@
     },
     "linuxFxVersion": {
       "value": "PYTHON|3.12"
+    },
+    "llmProvider": {
+      "value": "${{LLM_PROVIDER}}"
+    },
+    "ollabridgeBaseUrl": {
+      "value": "${{OLLBRIDGE_BASE_URL}}"
+    },
+    "ollabridgeModel": {
+      "value": "${{OLLBRIDGE_MODEL}}"
+    },
+    "ollabridgeKey": {
+      "value": "${{SECRET_OLLBRIDGE_API_KEY}}"
+    },
+    "matrixllmKey": {
+      "value": ""
+    },
+    "matrixllmBaseUrl": {
+      "value": "http://localhost:11436/v1"
+    },
+    "matrixllmModel": {
+      "value": "openai/gpt-4o-mini"
+    },
+    "openaiCompatKey": {
+      "value": ""
+    },
+    "openaiCompatBaseUrl": {
+      "value": ""
+    },
+    "openaiCompatModel": {
+      "value": ""
     }
   }
 }
